@@ -35,8 +35,8 @@ jobs:
           {
             "packageId": "io.github.dakshkamble032_netizen.dnyanpandit",
             "host": "dakshkamble032-netizen.github.io",
-            "name": "ज्ञानपंडित",
-            "launcherName": "ज्ञानपंडित",
+            "name": "Dnyanpandit",
+            "launcherName": "Dnyanpandit",
             "display": "standalone",
             "themeColor": "#1E3A8A",
             "navigationColor": "#1E3A8A",
@@ -73,7 +73,7 @@ jobs:
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           cd twa-project
-          printf '%s\n%s\n' "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" | bubblewrap build
+          printf '%s\n%s\n' "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" | bubblewrap build --stacktrace
 
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
