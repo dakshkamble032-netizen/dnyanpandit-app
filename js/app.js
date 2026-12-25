@@ -237,3 +237,33 @@ loadBooksFromFolder();
     }
   });
 })();
+
+
+(function() {
+  function renderContinueBar() {
+    const raw = localStorage.getItem("dp_last_read");
+    if (!raw) return;
+    let last;
+    try { last = JSON.parse(raw); } catch (e) { return; }
+    if (!last || !last.file) return;
+
+    const readList = JSON.parse(localStorage.getItem("dp_read_pdfs") || "[]");
+    const host = document.getElementById("book-list") || document.querySelector(".section-box") || document.body;
+    let card = document.getElementById("dpContinueCard");
+    if (!card) {
+      card = document.createElement("div");
+      card.id = "dpContinueCard";
+      card.style.cssText = "margin:10px 0 14px;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;";
+      host.parentNode.insertBefore(card, host);
+    }
+    card.innerHTML = `
+      <div>
+        <div style="font-size:12px;color:#475569;">शेवटचे वाचलेले • एकूण वाचलेले भाग: ${readList.length}</div>
+        <div style="font-weight:600;color:#0f172a;margin-top:2px;">${last.label || last.file}</div>
+      </div>
+      <button type="button" style="padding:8px 14px;border:none;border-radius:8px;background:#1e3a8a;color:#fff;cursor:pointer;" onclick="if(typeof openPdfInApp==='function'){openPdfInApp('${last.file.replace(/'/g, "\'")}','${(last.label||'PDF').replace(/'/g, "\'")}');}">पुढे वाचा</button>
+    `;
+  }
+  window.addEventListener("DOMContentLoaded", () => setTimeout(renderContinueBar, 250));
+  window.addEventListener("storage", renderContinueBar);
+})();
