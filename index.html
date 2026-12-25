@@ -75,17 +75,18 @@
             if (typeof renderBookmarks === "function") renderBookmarks();
         }
         function openPdfInApp(file, label) {
-            const modal = document.getElementById("pdf-modal");
-            const frame = document.getElementById("pdf-modal-frame");
-            const title = document.getElementById("pdf-modal-title");
-            const dl = document.getElementById("pdf-modal-download");
-            const safeUrl = encodeURI(file);
-            title.textContent = label || "PDF";
-            dl.href = safeUrl;
-            frame.src = safeUrl;
-            modal.classList.add("open");
-        }
-        function closePdfModal() {
+      const modal = document.getElementById("pdf-modal");
+      const frame = document.getElementById("pdf-modal-frame");
+      const title = document.getElementById("pdf-modal-title");
+      const dl = document.getElementById("pdf-modal-download");
+      const fullUrl = new URL(file, window.location.href).href;
+      const viewerUrl = "https://mozilla.github.io/pdf.js/web/viewer.html?file=" + encodeURIComponent(fullUrl);
+      title.textContent = label || "PDF";
+      dl.href = fullUrl;
+      frame.src = viewerUrl;
+      modal.classList.add("open");
+    }
+    function closePdfModal() {
             const modal = document.getElementById("pdf-modal");
             const frame = document.getElementById("pdf-modal-frame");
             modal.classList.remove("open");
