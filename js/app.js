@@ -56,29 +56,40 @@ let booksData = {
 };
 
 async function loadBooksFromFolder() {
-    try {
-        const res = await fetch("books/");
-        const html = await res.text();
-        const doc = new DOMParser().parseFromString(html, "text/html");
-        const pdfFiles = Array.from(doc.querySelectorAll("a"))
-            .map(a => decodeURIComponent(a.getAttribute("href") || ""))
-            .filter(name => name.toLowerCase().endsWith(".pdf"))
-            .sort();
+  try {
+    let pdfFiles = [];
+    const idxRes = await fetch("books/index.json");
+    if (idxRes.ok) {
+      const idxData = await idxRes.json();
+      if (Array.isArray(idxData)) {
+        pdfFiles = idxData.filter((name) => String(name).toLowerCase().endsWith(".pdf")).sort();
+      }
+    }
 
-        Object.keys(booksMeta).forEach((cat) => {
-            const meta = booksMeta[cat];
-            const matched = pdfFiles.filter(meta.match);
-            booksData[cat] = [{
-                title: meta.title,
-                summary: meta.summary,
-                keyPoints: meta.keyPoints,
-                pdfs: matched.map((fileName, idx) => ({
-                    label: `भाग ${idx + 1}`,
-                    file: `books/${fileName}`
-                }))
-            }];
-        });
-    } catch (e) {
+    if (!pdfFiles.length) {
+      const res = await fetch("books/");
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      pdfFiles = Array.from(doc.querySelectorAll("a"))
+        .map((a) => decodeURIComponent(a.getAttribute("href") || ""))
+        .filter((name) => name.toLowerCase().endsWith(".pdf"))
+        .sort();
+    }
+
+    Object.keys(booksMeta).forEach((cat) => {
+      const meta = booksMeta[cat];
+      const matched = pdfFiles.filter(meta.match);
+      booksData[cat] = [{
+        title: meta.title,
+        summary: meta.summary,
+        keyPoints: meta.keyPoints,
+        pdfs: matched.map((fileName, idx) => ({
+          label: `भाग ${idx + 1}`,
+          file: `books/${fileName}`
+        }))
+      }];
+    });
+  } catch (e) {
         Object.keys(booksMeta).forEach((cat) => {
             const meta = booksMeta[cat];
             booksData[cat] = [{
