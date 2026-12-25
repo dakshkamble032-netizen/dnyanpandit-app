@@ -1,0 +1,50 @@
+name: Build TWA AAB
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Bubblewrap CLI
+        run: npm install -g @bubblewrap/cli
+
+      - name: Decode keystore from GitHub Secret
+        run: |
+          mkdir -p twa-project
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > twa-project/android.keystore
+
+      - name: Initialize Bubblewrap TWA
+        run: |
+          cd twa-project
+          bubblewrap init --manifest=https://dakshkamble032-netizen.github.io/dnyanpandit-app/manifest.json --directory=.
+
+      - name: Build Android App Bundle (AAB)
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          cd twa-project
+          bubblewrap build
+
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dnyanpandit-aab
+          path: twa-project/app-release-bundle.aab
