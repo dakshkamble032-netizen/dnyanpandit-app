@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ज्ञानपंडित — डॉ. बाबासाहेब आंबेडकर साहित्य</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="app-header">
+        <h1>ज्ञानपंडित</h1>
+        <p>डॉ. बाबासाहेब आंबेडकर — ६ विषय, सारांश व PDF वाचन</p>
+        <input id="searchInput" type="text" placeholder="विषय किंवा पुस्तक शोधा..." oninput="searchBooks()">
+    </header>
+
+    <div id="categories-box" class="container">
+        <div class="card" onclick="showBooks('economics')">अर्थशास्त्र</div>
+        <div class="card" onclick="showBooks('politics')">राज्यशास्त्र व संविधान</div>
+        <div class="card" onclick="showBooks('sociology')">समाजशास्त्र व जातप्रथा</div>
+        <div class="card" onclick="showBooks('religion')">धर्म व तत्त्वज्ञान</div>
+        <div class="card" onclick="showBooks('history')">इतिहास</div>
+        <div class="card" onclick="showBooks('law')">कायदा</div>
+    </div>
+
+    <div id="book-list" class="section-box"></div>
+    <div id="book-detail" class="section-box"></div>
+
+    <div id="pdf-modal" class="pdf-modal" role="dialog" aria-modal="true">
+        <div class="pdf-modal-bar">
+            <span id="pdf-modal-title" class="pdf-modal-title">PDF</span>
+            <div class="pdf-modal-actions">
+                <a id="pdf-modal-download" class="pdf-modal-btn" href="#" download>सेव्ह</a>
+                <button class="pdf-modal-btn pdf-modal-close" type="button" onclick="closePdfModal()">बंद करा</button>
+            </div>
+        </div>
+        <iframe id="pdf-modal-frame" src=""></iframe>
+    </div>
+
+    <nav class="bottom-nav">
+        <button id="nav-home" class="nav-btn active" type="button" onclick="goHome()">मुख्यपृष्ठ</button>
+        <button id="nav-subjects" class="nav-btn" type="button" onclick="goSubjects()">विषय</button>
+        <button id="nav-search" class="nav-btn" type="button" onclick="goSearch()">शोधा</button>
+        <button id="nav-bookmarks" class="nav-btn" type="button" onclick="goBookmarks()">बुकमार्क</button>
+    </nav>
+
+    <script src="js/app.js"></script>
+    <script>
+        function setActiveNav(id) {
+            document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+            const el = document.getElementById(id);
+            if (el) el.classList.add("active");
+        }
+        function goHome() {
+            setActiveNav("nav-home");
+            document.getElementById("categories-box").style.display = "grid";
+            document.getElementById("book-list").innerHTML = "";
+            document.getElementById("book-detail").innerHTML = "";
+        }
+        function goSubjects() {
+            setActiveNav("nav-subjects");
+            document.getElementById("categories-box").style.display = "grid";
+            showBooks("economics");
+        }
+        function goSearch() {
+            setActiveNav("nav-search");
+            const input = document.getElementById("searchInput");
+            input.scrollIntoView({ behavior: "smooth" });
+            input.focus();
+        }
+        function goBookmarks() {
+            setActiveNav("nav-bookmarks");
+            document.getElementById("categories-box").style.display = "none";
+            if (typeof renderBookmarks === "function") renderBookmarks();
+        }
+        function openPdfInApp(file, label) {
+            const modal = document.getElementById("pdf-modal");
+            const frame = document.getElementById("pdf-modal-frame");
+            const title = document.getElementById("pdf-modal-title");
+            const dl = document.getElementById("pdf-modal-download");
+            const safeUrl = encodeURI(file);
+            title.textContent = label || "PDF";
+            dl.href = safeUrl;
+            frame.src = safeUrl;
+            modal.classList.add("open");
+        }
+        function closePdfModal() {
+            const modal = document.getElementById("pdf-modal");
+            const frame = document.getElementById("pdf-modal-frame");
+            modal.classList.remove("open");
+            frame.src = "";
+        }
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./sw.js").catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0f172a"/>
+  <circle cx="256" cy="195" r="78" fill="#f8fafc"/>
+  <path d="M128 408c18-68 68-104 128-104s110 36 128 104" fill="#1d4ed8"/>
+  <text x="256" y="465" text-anchor="middle" fill="#ffffff" font-size="54" font-family="sans-serif" font-weight="700">ज्ञानपंडित</text>
+</svg>
