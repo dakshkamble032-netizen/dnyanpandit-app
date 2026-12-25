@@ -80,11 +80,14 @@
       const title = document.getElementById("pdf-modal-title");
       const dl = document.getElementById("pdf-modal-download");
       const fullUrl = new URL(file, window.location.href).href;
-      const viewerUrl = "https://mozilla.github.io/pdf.js/web/viewer.html?file=" + encodeURIComponent(fullUrl);
       title.textContent = label || "PDF";
-      dl.href = fullUrl;
-      frame.src = viewerUrl;
+      if (dl) dl.href = fullUrl;
       modal.classList.add("open");
+
+      // Hide iframe if present and render via Google Docs viewer fallback inside modal
+      if (frame) {
+        frame.src = "https://docs.google.com/gview?embedded=true&url=" + encodeURIComponent(fullUrl);
+      }
     }
     function closePdfModal() {
             const modal = document.getElementById("pdf-modal");

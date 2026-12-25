@@ -1,4 +1,4 @@
-const CACHE_NAME = "dnyanpandit-v3";
+const CACHE_NAME = "dnyanpandit-v99";
 const CORE_ASSETS = [
   "./",
   "./index.html",
