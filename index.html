@@ -100,6 +100,18 @@
                 navigator.serviceWorker.register("./sw.js").catch(() => {});
             });
         }
-    </script>
+    
+    function goHistoryBack() {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else if (typeof goHome === "function") {
+        goHome();
+      }
+    }
+    function goHistoryForward() {
+      window.history.forward();
+    }
+    
+  </script>
 </body>
 </html>
