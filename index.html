@@ -113,5 +113,50 @@
     }
     
   </script>
+<script>
+    let pdfModalHistoryPushed = false;
+    const _origOpenPdfInApp = typeof openPdfInApp === "function" ? openPdfInApp : null;
+    const _origClosePdfModal = typeof closePdfModal === "function" ? closePdfModal : null;
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (typeof openPdfInApp === "function" && !openPdfInApp._backPatched) {
+        const origOpen = openPdfInApp;
+        openPdfInApp = function(file, label) {
+          const res = origOpen.apply(this, arguments);
+          const modal = document.getElementById("pdf-modal");
+          if (modal && modal.classList.contains("open") && !pdfModalHistoryPushed) {
+            try {
+              history.pushState({ dnyanPdfModal: true }, "");
+              pdfModalHistoryPushed = true;
+            } catch (e) {}
+          }
+          return res;
+        };
+        openPdfInApp._backPatched = true;
+      }
+
+      if (typeof closePdfModal === "function" && !closePdfModal._backPatched) {
+        const origClose = closePdfModal;
+        closePdfModal = function() {
+          const res = origClose.apply(this, arguments);
+          if (pdfModalHistoryPushed) {
+            pdfModalHistoryPushed = false;
+          }
+          return res;
+        };
+        closePdfModal._backPatched = true;
+      }
+    });
+
+    window.addEventListener("popstate", () => {
+      const modal = document.getElementById("pdf-modal");
+      if (modal && modal.classList.contains("open")) {
+        pdfModalHistoryPushed = false;
+        const frame = document.getElementById("pdf-modal-frame");
+        if (frame) frame.src = "";
+        modal.classList.remove("open");
+      }
+    });
+    </script>
 </body>
 </html>
