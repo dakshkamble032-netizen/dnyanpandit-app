@@ -216,3 +216,24 @@ function searchBooks() {
 }
 
 loadBooksFromFolder();
+
+
+(function() {
+  const origMark = typeof markPdfRead === "function" ? markPdfRead : null;
+  window.addEventListener("DOMContentLoaded", () => {
+    if (typeof markPdfRead === "function" && !markPdfRead._progressHooked) {
+      const prev = markPdfRead;
+      markPdfRead = function(file, label) {
+        try {
+          localStorage.setItem("dp_last_read", JSON.stringify({
+            file: file || "",
+            label: label || "",
+            at: Date.now()
+          }));
+        } catch (e) {}
+        return prev.apply(this, arguments);
+      };
+      markPdfRead._progressHooked = true;
+    }
+  });
+})();
