@@ -118,7 +118,6 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           cd twa-project
-          bubblewrap update --skipPwaValidation || true
           printf '%s\n%s\n' "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" | bubblewrap build --skipPwaValidation
 
       - name: Upload AAB artifact
