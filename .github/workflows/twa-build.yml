@@ -1,0 +1,116 @@
+name: Build TWA AAB
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ANDROID_HOME: /home/runner/android-sdk
+      ANDROID_SDK_ROOT: /home/runner/android-sdk
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Bubblewrap CLI
+        run: npm install -g @bubblewrap/cli@latest
+
+      - name: Setup Android SDK & config
+        run: |
+          SDK_DIR="/home/runner/android-sdk"
+          mkdir -p "$SDK_DIR/cmdline-tools" ~/.bubblewrap
+          curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdtools.zip
+          unzip -q /tmp/cmdtools.zip -d "$SDK_DIR/cmdline-tools"
+          mv "$SDK_DIR/cmdline-tools/cmdline-tools" "$SDK_DIR/cmdline-tools/latest"
+          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" --licenses >/dev/null || true
+          "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" \
+            "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+          REAL_JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(which java)")")")"
+          printf '{\n  "jdkPath": "%s",\n  "androidSdkPath": "%s"\n}\n' "$REAL_JAVA_HOME" "$SDK_DIR" > ~/.bubblewrap/config.json
+          cat ~/.bubblewrap/config.json
+
+      - name: Decode keystore
+        run: |
+          mkdir -p twa-project
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | tr -d '[:space:]' | base64 -d > twa-project/android.keystore
+
+      - name: Create twa-manifest.json
+        run: |
+          cat <<'MANIFEST_EOF' > twa-project/twa-manifest.json
+          {
+            "packageId": "io.github.dakshkamble032_netizen.dnyanpandit",
+            "host": "dakshkamble032-netizen.github.io",
+            "name": "Dnyanpandit",
+            "launcherName": "Dnyanpandit",
+            "display": "standalone",
+            "themeColor": "#1E3A8A",
+            "themeColorDark": "#1E3A8A",
+            "navigationColor": "#1E3A8A",
+            "navigationColorDark": "#1E3A8A",
+            "navigationDividerColor": "#1E3A8A",
+            "navigationDividerColorDark": "#1E3A8A",
+            "backgroundColor": "#FFFFFF",
+            "enableNotifications": false,
+            "startUrl": "/dnyanpandit-app/",
+            "iconUrl": "https://dakshkamble032-netizen.github.io/dnyanpandit-app/launchericon-512x512.png",
+            "splashScreenFadeOutDuration": 300,
+            "signingKey": {
+              "path": "./android.keystore",
+              "alias": "dnyanpandit"
+            },
+            "appVersionName": "1.0.0",
+            "appVersionCode": 1,
+            "shortcuts": [],
+            "generatorApp": "bubblewrap-cli",
+            "webManifestUrl": "https://dakshkamble032-netizen.github.io/dnyanpandit-app/manifest.json",
+            "fallbackType": "customtabs",
+            "features": {},
+            "alphaDependencies": {
+              "enabled": false
+            },
+            "enableSiteSettingsShortcut": true,
+            "isChromeOSOnly": false,
+            "isMetaQuest": false,
+            "fullScopeUrl": "https://dakshkamble032-netizen.github.io/dnyanpandit-app/",
+            "minSdkVersion": 24,
+            "orientation": "default",
+            "fingerprints": [],
+            "additionalTrustedOrigins": [],
+            "retainedBundles": [],
+            "protocolHandlers": [],
+            "fileHandlers": [],
+            "launchHandlerClientMode": "",
+            "displayOverride": [],
+            "appVersion": "1.0.0"
+          }
+          MANIFEST_EOF
+
+      - name: Build AAB
+        env:
+          ANDROID_HOME: /home/runner/android-sdk
+          ANDROID_SDK_ROOT: /home/runner/android-sdk
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          cd twa-project
+          printf '%s\n%s\n' "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" | bubblewrap build --skipPwaValidation
+
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dnyanpandit-aab
+          path: twa-project/app-release-bundle.aab
