@@ -30,7 +30,7 @@ jobs:
 
       - name: Setup Android SDK & check Bubblewrap config
         run: |
-          SDK_DIR="$ANDROID_HOME"
+          SDK_DIR="$HOME/android-sdk"
           mkdir -p "$SDK_DIR/cmdline-tools" ~/.bubblewrap
           if [ ! -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
             curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdtools.zip
@@ -43,16 +43,14 @@ jobs:
             "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
           REAL_JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(which java)")")")"
-          echo "BUBBLEWRAP_VERSION=$(bubblewrap --version || true)"
           cat <<EOF > ~/.bubblewrap/config.json
           {
             "jdkPath": "${REAL_JAVA_HOME}",
             "androidSdkPath": "${SDK_DIR}"
           }
           EOF
+          ls -la "$SDK_DIR" "$SDK_DIR/platforms" "$SDK_DIR/build-tools"
           cat ~/.bubblewrap/config.json
-          echo "=== TRY BUBBLEWRAP UPDATE / BUILD ==="
-          ls -la ~/.bubblewrap
 
       - name: Decode keystore
         run: |
