@@ -25,21 +25,6 @@ jobs:
       - name: Install Bubblewrap CLI
         run: npm install -g @bubblewrap/cli
 
-      - name: Configure Bubblewrap paths
-        run: |
-          mkdir -p ~/.bubblewrap
-          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          JDK_DIR="${JAVA_HOME:-/usr/lib/jvm/temurin-17-jdk-amd64}"
-          cat <<CFG_EOF > ~/.bubblewrap/config.json
-          {
-            "jdkPath": "$JDK_DIR",
-            "androidSdkPath": "$SDK_DIR"
-          }
-          CFG_EOF
-          if [ -d "$SDK_DIR/cmdline-tools/latest/bin" ]; then
-            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses || true
-          fi
-
       - name: Decode keystore
         run: |
           mkdir -p twa-project
@@ -101,8 +86,14 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          rm -rf ~/.bubblewrap
           cd twa-project
-          printf "%s\n%s\n" "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" | bubblewrap build --skipPwaValidation
+          {
+            echo "y"
+            echo "y"
+            echo "$KEYSTORE_PASSWORD"
+            echo "$KEY_PASSWORD"
+          } | bubblewrap build --skipPwaValidation
 
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
