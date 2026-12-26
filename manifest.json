@@ -1,18 +1,12 @@
 {
-  "name": "ज्ञानपंडित",
-  "short_name": "ज्ञानपंडित",
-  "start_url": "./index.html",
-  "scope": "./",
+  "background_color": "#ffffff",
+  "dir": "ltr",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
-  "icons": [
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
-  ],
-  "description": "डॉ. बाबासाहेब आंबेडकर यांच्या साहित्याचे डिजिटल वाचनालय"
+  "name": "ज्ञानपंडित",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "ज्ञानपंडित",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "description": "डॉ. बाबासाहेब आंबेडकर यांच्या साहित्याचे डिजिटल वाचनालय — Developed by Ratndip Kamble"
 }
