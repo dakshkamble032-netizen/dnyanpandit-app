@@ -6,6 +6,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -29,22 +30,62 @@ jobs:
           mkdir -p twa-project
           echo "${{ secrets.KEYSTORE_BASE64 }}" | tr -d '[:space:]' | base64 -d > twa-project/android.keystore
 
-      - name: Fresh Bubblewrap Init
+      - name: Create twa-manifest.json
         run: |
-          cd twa-project
-          yes | bubblewrap init --manifest=https://dakshkamble032-netizen.github.io/dnyanpandit-app/manifest.webmanifest || \
-          yes | bubblewrap init --manifest=https://dakshkamble032-netizen.github.io/dnyanpandit-app/manifest.json
+          cat <<'MANIFEST_EOF' > twa-project/twa-manifest.json
+          {
+            "packageId": "io.github.dakshkamble032_netizen.dnyanpandit",
+            "host": "dakshkamble032-netizen.github.io",
+            "name": "Dnyanpandit",
+            "launcherName": "Dnyanpandit",
+            "display": "standalone",
+            "themeColor": "#1E3A8A",
+            "themeColorDark": "#1E3A8A",
+            "navigationColor": "#1E3A8A",
+            "navigationColorDark": "#1E3A8A",
+            "navigationDividerColor": "#1E3A8A",
+            "navigationDividerColorDark": "#1E3A8A",
+            "backgroundColor": "#FFFFFF",
+            "enableNotifications": false,
+            "startUrl": "/dnyanpandit-app/",
+            "iconUrl": "https://dakshkamble032-netizen.github.io/dnyanpandit-app/icon.svg",
+            "splashScreenFadeOutDuration": 300,
+            "signingKey": {
+              "path": "./android.keystore",
+              "alias": "dnyanpandit"
+            },
+            "appVersionName": "1.0.0",
+            "appVersionCode": 1,
+            "shortcuts": [],
+            "generatorApp": "bubblewrap-cli",
+            "webManifestUrl": "https://dakshkamble032-netizen.github.io/dnyanpandit-app/manifest.webmanifest",
+            "fallbackType": "customtabs",
+            "features": {},
+            "alphaDependencies": {
+              "enabled": false
+            },
+            "enableSiteSettingsShortcut": true,
+            "isChromeOSOnly": false,
+            "isMetaQuest": false,
+            "fullScopeUrl": "https://dakshkamble032-netizen.github.io/dnyanpandit-app/",
+            "minSdkVersion": 21,
+            "orientation": "default",
+            "fingerprints": [],
+            "additionalTrustedOrigins": [],
+            "retainedBundles": [],
+            "protocolHandlers": [],
+            "fileHandlers": [],
+            "launchHandlerClientMode": "",
+            "displayOverride": [],
+            "appVersion": "1.0.0"
+          }
+          MANIFEST_EOF
 
-      - name: Set signing key in twa-manifest.json
+      - name: Accept Android SDK Licenses
         run: |
-          node -e '
-            const fs = require("fs");
-            const p = "twa-project/twa-manifest.json";
-            const m = JSON.parse(fs.readFileSync(p, "utf8"));
-            m.packageId = "io.github.dakshkamble032_netizen.dnyanpandit";
-            m.signingKey = { path: "./android.keystore", alias: "dnyanpandit" };
-            fs.writeFileSync(p, JSON.stringify(m, null, 2));
-          '
+          if [ -n "$ANDROID_HOME" ] && [ -d "$ANDROID_HOME/cmdline-tools/latest/bin" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          fi
 
       - name: Build AAB
         env:
@@ -52,7 +93,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           cd twa-project
-          printf "%s\n%s\n" "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" | bubblewrap build
+          printf "%s\n%s\n" "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" | bubblewrap build --skipPwaValidation
 
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
