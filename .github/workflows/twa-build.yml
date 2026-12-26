@@ -25,7 +25,7 @@ jobs:
       - name: Install Bubblewrap CLI
         run: npm install -g @bubblewrap/cli
 
-      - name: Verify SDK & Bubblewrap config
+      - name: Setup Android SDK & check Bubblewrap config
         run: |
           SDK_DIR="$HOME/android-sdk"
           mkdir -p "$SDK_DIR/cmdline-tools" ~/.bubblewrap
@@ -40,19 +40,15 @@ jobs:
             "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
           REAL_JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(which java)")")")"
-          echo "=== CHECK ==="
-          echo "REAL_JAVA_HOME=$REAL_JAVA_HOME"
-          echo "SDK_DIR=$SDK_DIR"
-          ls -la "$SDK_DIR"
-          ls -la "$SDK_DIR/platforms" "$SDK_DIR/build-tools" || true
-
+          echo "BUBBLEWRAP_VERSION=$(bubblewrap --version || true)"
           cat <<CFG_EOF > ~/.bubblewrap/config.json
           {
             "jdkPath": "$REAL_JAVA_HOME",
             "androidSdkPath": "$SDK_DIR"
           }
           CFG_EOF
-          cat ~/.bubblewrap/config.json
+          echo "=== TRY BUBBLEWRAP UPDATE / BUILD ==="
+          ls -la ~/.bubblewrap
 
       - name: Decode keystore
         run: |
@@ -112,10 +108,13 @@ jobs:
 
       - name: Build AAB
         env:
+          ANDROID_HOME: /home/runner/android-sdk
+          ANDROID_SDK_ROOT: /home/runner/android-sdk
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           cd twa-project
+          bubblewrap update --skipPwaValidation || true
           printf "%s\n%s\n" "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" | bubblewrap build --skipPwaValidation
 
       - name: Upload AAB artifact
