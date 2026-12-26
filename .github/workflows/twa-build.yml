@@ -12,7 +12,6 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup JDK 17
-        id: java
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
@@ -26,24 +25,34 @@ jobs:
       - name: Install Bubblewrap CLI
         run: npm install -g @bubblewrap/cli
 
-      - name: Setup Android SDK & Bubblewrap config
+      - name: Verify SDK & Bubblewrap config
         run: |
           SDK_DIR="$HOME/android-sdk"
           mkdir -p "$SDK_DIR/cmdline-tools" ~/.bubblewrap
-          if [ ! -d "$SDK_DIR/cmdline-tools/latest" ]; then
+          if [ ! -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
             curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdtools.zip
+            rm -rf "$SDK_DIR/cmdline-tools/latest" "$SDK_DIR/cmdline-tools/cmdline-tools"
             unzip -q /tmp/cmdtools.zip -d "$SDK_DIR/cmdline-tools"
             mv "$SDK_DIR/cmdline-tools/cmdline-tools" "$SDK_DIR/cmdline-tools/latest"
           fi
-          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" \
+          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" --licenses >/dev/null || true
+          "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" \
             "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+          REAL_JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(which java)")")")"
+          echo "=== CHECK ==="
+          echo "REAL_JAVA_HOME=$REAL_JAVA_HOME"
+          echo "SDK_DIR=$SDK_DIR"
+          ls -la "$SDK_DIR"
+          ls -la "$SDK_DIR/platforms" "$SDK_DIR/build-tools" || true
 
           cat <<CFG_EOF > ~/.bubblewrap/config.json
           {
-            "jdkPath": "${{ steps.java.outputs.path }}",
+            "jdkPath": "$REAL_JAVA_HOME",
             "androidSdkPath": "$SDK_DIR"
           }
           CFG_EOF
+          cat ~/.bubblewrap/config.json
 
       - name: Decode keystore
         run: |
