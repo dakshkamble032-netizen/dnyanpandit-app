@@ -5,7 +5,7 @@
   "display": "standalone",
   "name": "ज्ञानपंडित",
   "orientation": "any",
-  "scope": "/",
+  "scope": "/dnyanpandit-app/"
   "short_name": "ज्ञानपंडित",
   "start_url": "./",
   "theme_color": "#ffffff",
