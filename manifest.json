@@ -5,7 +5,7 @@
   "display": "standalone",
   "name": "ज्ञानपंडित",
   "orientation": "any",
-  "scope": "/dnyanpandit-app/"
+  "scope": "/dnyanpandit-app/",
   "short_name": "ज्ञानपंडित",
   "start_url": "./",
   "theme_color": "#ffffff",
@@ -14,13 +14,13 @@
     {
       "src": "launchericon-192x192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
       "purpose": "any"
     },
     {
       "src": "launchericon-512x512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
       "purpose": "any"
     },
   ]
