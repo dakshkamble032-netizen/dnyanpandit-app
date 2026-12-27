@@ -39,8 +39,10 @@ jobs:
           yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" --licenses >/dev/null || true
           "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" \
             "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          ln -sf "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "$SDK_DIR/bin/sdkmanager"
+      
 
-          REAL_JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(which java)")")")"
+         REAL_JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(which java)")")")"
           printf '{\n  "jdkPath": "%s",\n  "androidSdkPath": "%s"\n}\n' "$REAL_JAVA_HOME" "$SDK_DIR" > ~/.bubblewrap/config.json
           cat ~/.bubblewrap/config.json
 
