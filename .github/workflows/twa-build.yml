@@ -83,4 +83,38 @@ jobs:
             "appVersionCode": 1,
             "shortcuts": [],
             "generatorApp": "bubblewrap-cli",
-            "webManifestUrl": "
+            "webManifestUrl": "https://dakshkamble032-netizen.github.io/dnyanpandit-app/manifest.json",
+            "fallbackType": "customtabs",
+            "features": {},
+            "alphaDependencies": {
+              "enabled": false
+            },
+            "enableSiteSettingsShortcut": true,
+            "isChromeOSOnly": false,
+            "isMetaQuest": false,
+            "fullScopeUrl": "https://dakshkamble032-netizen.github.io/dnyanpandit-app/",
+            "minSdkVersion": 24,
+            "orientation": "default"
+          }
+          MANIFEST_EOF
+          python3 -m json.tool twa-project/twa-manifest.json > /dev/null
+
+      - name: Generate Android Project
+        run: |
+          cd twa-project
+          bubblewrap update --skipVersionUpgrade
+
+      - name: Build TWA AAB
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          cd twa-project
+          bubblewrap build --skipPwaValidation
+          test -s app-release-bundle.aab
+
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dnyanpandit-aab
+          path: twa-project/app-release-bundle.aab
