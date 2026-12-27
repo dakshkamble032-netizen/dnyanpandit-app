@@ -25,11 +25,12 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install Bubblewrap CLI
+            - name: Install Bubblewrap CLI
         run: npm install -g @bubblewrap/cli@latest
 
       - name: Setup Android SDK & config
         run: |
+
           SDK_DIR="/home/runner/android-sdk"
           mkdir -p "$SDK_DIR/cmdline-tools" ~/.bubblewrap
           mkdir -p "$SDK_DIR/bin"
