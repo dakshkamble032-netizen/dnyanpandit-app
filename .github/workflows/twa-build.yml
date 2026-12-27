@@ -103,7 +103,10 @@ jobs:
       - name: Generate Android Project
         run: |
           cd twa-project
+          ls -la                                
+          cat twa-manifest.json
           bubblewrap update --skipVersionUpgrade
+
 
       - name: Build TWA AAB
         env:
