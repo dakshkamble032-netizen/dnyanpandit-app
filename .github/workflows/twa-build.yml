@@ -103,8 +103,7 @@ jobs:
       - name: Generate Android Project
         run: |
           cd twa-project
-          ls -la                                
-          cat twa-manifest.json
+          python3 -c 'import json, pathlib; p=pathlib.Path("twa-manifest.json"); s=p.read_text(encoding="utf-8").strip().rstrip(","); s=s[:-1]+"}" if s.endswith("},") else s; p.write_text(json.dumps(json.loads(s), indent=2), encoding="utf-8")'
           bubblewrap update --skipVersionUpgrade
 
 
