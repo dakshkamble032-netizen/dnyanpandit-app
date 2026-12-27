@@ -100,12 +100,11 @@ jobs:
           print("VALID JSON WRITTEN")
           PY
 
-      - name: Generate Android Project
-        run: |
-          cd twa-project
-          ls -la        
-          python3 -m json.tool twa-manifest.json > /dev/null
-          bubblewrap update --skipVersionUpgrade
+         - name: Generate Android Project
+     run: |
+       cd twa-project
+       bubblewrap init --manifest=./twa-manifest.json --directory=.
+        
 
 
       - name: Build TWA AAB
