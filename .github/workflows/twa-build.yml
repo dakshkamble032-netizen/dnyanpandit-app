@@ -57,48 +57,48 @@ jobs:
       - name: Create TWA manifest
         run: |
           mkdir -p twa-project
-          cat <<'MANIFEST_EOF' > twa-project/twa-manifest.json
-                    {
-            "packageId": "io.github.dakshkamble032_netizen.dnyanpandit",
-            "host": "dakshkamble032-netizen.github.io",
-            "name": "Dnyanpandit",
-            "launcherName": "Dnyanpandit",
-            "display": "standalone",
-            "themeColor": "#1E3A8A",
-            "themeColorDark": "#1E3A8A",
-            "navigationColor": "#1E3A8A",
-            "navigationColorDark": "#1E3A8A",
-            "navigationDividerColor": "#1E3A8A",
-            "navigationDividerColorDark": "#1E3A8A",
-            "backgroundColor": "#FFFFFF",
-            "enableNotifications": false,
-            "startUrl": "/dnyanpandit-app/",
-            "iconUrl": "https://dakshkamble032-netizen.github.io/dnyanpandit-app/launchericon-512x512.png",
-            "splashScreenFadeOutDuration": 300,
-            "signingKey": {
-              "path": "./android.keystore",
-              "alias": "dnyanpandit"
-            },
-            "appVersionName": "1.0.0",
-            "appVersionCode": 1,
-            "shortcuts": [],
-            "generatorApp": "bubblewrap-cli",
-            "webManifestUrl": "https://dakshkamble032-netizen.github.io/dnyanpandit-app/manifest.json",
-            "fallbackType": "customtabs",
-            "features": {},
-            "alphaDependencies": {
-              "enabled": false
-            },
-            "enableSiteSettingsShortcut": true,
-            "isChromeOSOnly": false,
-            "isMetaQuest": false,
-            "fullScopeUrl": "https://dakshkamble032-netizen.github.io/dnyanpandit-app/",
-            "minSdkVersion": 24,
-            "orientation": "default"
+          python3 - <<'PY'
+          import json
+          data = {
+              "packageId": "io.github.dakshkamble032_netizen.dnyanpandit",
+              "host": "dakshkamble032-netizen.github.io",
+              "name": "Dnyanpandit",
+              "launcherName": "Dnyanpandit",
+              "display": "standalone",
+              "themeColor": "#1E3A8A",
+              "themeColorDark": "#1E3A8A",
+              "navigationColor": "#1E3A8A",
+              "navigationColorDark": "#1E3A8A",
+              "navigationDividerColor": "#1E3A8A",
+              "navigationDividerColorDark": "#1E3A8A",
+              "backgroundColor": "#FFFFFF",
+              "enableNotifications": False,
+              "startUrl": "/dnyanpandit-app/",
+              "iconUrl": "https://dakshkamble032-netizen.github.io/dnyanpandit-app/launchericon-512x512.png",
+              "splashScreenFadeOutDuration": 300,
+              "signingKey": {
+                  "path": "./android.keystore",
+                  "alias": "dnyanpandit"
+              },
+              "appVersionName": "1.0.0",
+              "appVersionCode": 1,
+              "shortcuts": [],
+              "generatorApp": "bubblewrap-cli",
+              "webManifestUrl": "https://dakshkamble032-netizen.github.io/dnyanpandit-app/manifest.json",
+              "fallbackType": "customtabs",
+              "features": {},
+              "alphaDependencies": {"enabled": False},
+              "enableSiteSettingsShortcut": True,
+              "isChromeOSOnly": False,
+              "isMetaQuest": False,
+              "fullScopeUrl": "https://dakshkamble032-netizen.github.io/dnyanpandit-app/",
+              "minSdkVersion": 24,
+              "orientation": "default"
           }
-
-          MANIFEST_EOF
-          python3 -m json.tool twa-project/twa-manifest.json > /dev/null
+          with open("twa-project/twa-manifest.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2)
+          print("VALID JSON WRITTEN")
+          PY
 
       - name: Generate Android Project
         run: |
