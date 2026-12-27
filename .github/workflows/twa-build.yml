@@ -43,8 +43,8 @@ jobs:
       
 
          REAL_JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(which java)")")")"
-          printf '{\n  "jdkPath": "%s",\n  "androidSdkPath": "%s"\n}\n' "$REAL_JAVA_HOME" "$SDK_DIR" > ~/.bubblewrap/config.json
-          cat ~/.bubblewrap/config.json
+        printf '{\n  "jdkPath": "%s",\n  "androidSdkPath": "%s"\n}\n' "$REAL_JAVA_HOME" "$SDK_DIR" > ~/.bubblewrap/config.json
+        cat ~/.bubblewrap/config.json
 
       - name: Decode keystore
         run: |
