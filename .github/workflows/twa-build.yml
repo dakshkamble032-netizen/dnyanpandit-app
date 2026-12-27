@@ -58,7 +58,7 @@ jobs:
         run: |
           mkdir -p twa-project
           cat <<'MANIFEST_EOF' > twa-project/twa-manifest.json
-          {
+                    {
             "packageId": "io.github.dakshkamble032_netizen.dnyanpandit",
             "host": "dakshkamble032-netizen.github.io",
             "name": "Dnyanpandit",
@@ -96,6 +96,7 @@ jobs:
             "minSdkVersion": 24,
             "orientation": "default"
           }
+
           MANIFEST_EOF
           python3 -m json.tool twa-project/twa-manifest.json > /dev/null
 
