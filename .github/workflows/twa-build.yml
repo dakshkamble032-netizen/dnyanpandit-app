@@ -25,12 +25,11 @@ jobs:
         with:
           node-version: '20'
 
-            - name: Install Bubblewrap CLI
+      - name: Install Bubblewrap CLI
         run: npm install -g @bubblewrap/cli@latest
 
       - name: Setup Android SDK & config
         run: |
-
           SDK_DIR="/home/runner/android-sdk"
           mkdir -p "$SDK_DIR/cmdline-tools" ~/.bubblewrap
           mkdir -p "$SDK_DIR/bin"
@@ -41,11 +40,10 @@ jobs:
           "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" \
             "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           ln -sf "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "$SDK_DIR/bin/sdkmanager"
-      
 
-         REAL_JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(which java)")")")"
-        printf '{\n  "jdkPath": "%s",\n  "androidSdkPath": "%s"\n}\n' "$REAL_JAVA_HOME" "$SDK_DIR" > ~/.bubblewrap/config.json
-        cat ~/.bubblewrap/config.json
+          REAL_JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(which java)")")")"
+          printf '{\n  "jdkPath": "%s",\n  "androidSdkPath": "%s"\n}\n' "$REAL_JAVA_HOME" "$SDK_DIR" > ~/.bubblewrap/config.json
+          cat ~/.bubblewrap/config.json
 
       - name: Decode keystore
         run: |
@@ -91,27 +89,17 @@ jobs:
             "isMetaQuest": false,
             "fullScopeUrl": "https://dakshkamble032-netizen.github.io/dnyanpandit-app/",
             "minSdkVersion": 24,
-            "orientation": "default",
-            "fingerprints": [],
-            "additionalTrustedOrigins": [],
-            "retainedBundles": [],
-            "protocolHandlers": [],
-            "fileHandlers": [],
-            "launchHandlerClientMode": "",
-            "displayOverride": [],
-            "appVersion": "1.0.0"
+            "orientation": "default"
           }
           MANIFEST_EOF
 
-      - name: Build AAB
+      - name: Build TWA AAB
         env:
-          ANDROID_HOME: /home/runner/android-sdk
-          ANDROID_SDK_ROOT: /home/runner/android-sdk
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           cd twa-project
-          printf '%s\n%s\n' "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" | bubblewrap build --skipPwaValidation
+          bubblewrap build --skipPwaValidation
 
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
