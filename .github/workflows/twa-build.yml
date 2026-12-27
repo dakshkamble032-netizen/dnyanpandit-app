@@ -102,6 +102,7 @@ jobs:
             "orientation": "default"
           }
           MANIFEST_EOF
+          python -m json.tool twa-project/twa-manifest.json
 
       - name: Generate Android Project
         run: |
