@@ -152,7 +152,7 @@ jobs:
           cd twa-project
 
           bubblewrap init \
-            --manifest=./twa-manifest.json \
+            --manifest=https://dakshkamble032-netizen.github.io/dnyanpandit-app/manifest.json \ 
             --directory=.
 
       - name: Build TWA AAB
