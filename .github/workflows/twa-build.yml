@@ -146,10 +146,7 @@ jobs:
         run: |
           set -euo pipefail
           cd twa-project
-          bubblewrap init \
-            --manifest=https://dakshkamble032-netizen.github.io/dnyanpandit-app/manifest.json \
-            --directory=.
-
+          bubblewrap update --skipVersionUpgrade
       
       - name: Build TWA AAB
         shell: bash
