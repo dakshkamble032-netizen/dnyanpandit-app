@@ -8,9 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
-    env:
-      ANDROID_HOME: /home/runner/android-sdk
-      ANDROID_SDK_ROOT: /home/runner/android-sdk
+    
 
     steps:
       - name: Checkout repo
@@ -29,47 +27,23 @@ jobs:
 
       - name: Install Bubblewrap CLI
         run: npm install -g @bubblewrap/cli@latest
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
-      - name: Setup Android SDK & config
+      - name: Configure Bubblewrap
         shell: bash
         run: |
           set -euo pipefail
-
-          SDK_DIR="$ANDROID_SDK_ROOT"
-
-          mkdir -p "$SDK_DIR/cmdline-tools" "$SDK_DIR/platform-tools" "$HOME/.bubblewrap"
-
-          curl -fsSL \
-            https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip \
-            -o /tmp/cmdtools.zip
-
-          unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
-
-          mkdir -p "$SDK_DIR/cmdline-tools/latest"
-
-          mv /tmp/cmdtools/cmdline-tools/* "$SDK_DIR/cmdline-tools/latest/"
-          ln -s "$SDK_DIR/cmdline-tools/latest/bin" "$SDK_DIR/bin"
-          echo "$SDK_DIR/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          echo "$SDK_DIR/platform-tools" >> "$GITHUB_PATH"
-
-          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" \
-            --sdk_root="$SDK_DIR" --licenses || true
-
-          "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" \
-            --sdk_root="$SDK_DIR" \
-            "platform-tools" \
-            "platforms;android-34" \
-            "build-tools;34.0.0"
-
+          mkdir -p "$HOME/.bubblewrap"
           cat > "$HOME/.bubblewrap/config.json" <<EOF
           {
             "jdkPath": "$JAVA_HOME",
-            "androidSdkPath": "$SDK_DIR"
+            "androidSdkPath": "$ANDROID_SDK_ROOT"
           }
           EOF
-
           cat "$HOME/.bubblewrap/config.json"
-
       - name: Decode keystore
         shell: bash
         env:
