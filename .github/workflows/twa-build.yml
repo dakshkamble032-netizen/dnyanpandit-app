@@ -141,17 +141,28 @@ jobs:
             --directory=.
           
 
-      - name: Build TWA AAB
+            - name: Build TWA AAB
         shell: bash
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          ANDROID_HOME: /home/runner/android-sdk
+          ANDROID_SDK_ROOT: /home/runner/android-sdk
         run: |
           set -euo pipefail
+
+          mkdir -p "$HOME/.bubblewrap"
+          cat > "$HOME/.bubblewrap/config.json" <<EOF
+          {
+            "jdkPath": "$JAVA_HOME",
+            "androidSdkPath": "$ANDROID_SDK_ROOT"
+          }
+          EOF
 
           cd twa-project
           bubblewrap build --skipPwaValidation
           test -s app-release-bundle.aab
+          
 
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
