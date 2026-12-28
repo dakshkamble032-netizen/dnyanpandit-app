@@ -1,7 +1,7 @@
 name: Build TWA AAB
 
-on:
-  workflow_dispatch:
+on:    
+workflow_dispatch:
 
 jobs:
   build:
@@ -10,7 +10,7 @@ jobs:
     env:
       ANDROID_HOME: /home/runner/android-sdk
       ANDROID_SDK_ROOT: /home/runner/android-sdk
-    steps:
+      steps:        
       - name: Checkout repo
         uses: actions/checkout@v4
 
