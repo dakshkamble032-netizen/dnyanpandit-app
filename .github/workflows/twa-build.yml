@@ -145,18 +145,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
           cd twa-project
-
           bubblewrap init \
-            --manifest=./twa-manifest.json \
+            --manifest=https://dakshkamble032-netizen.github.io/dnyanpandit-app/manifest.json \
             --directory=.
 
       - name: Build TWA AAB
         shell: bash
         env:
-          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
 
