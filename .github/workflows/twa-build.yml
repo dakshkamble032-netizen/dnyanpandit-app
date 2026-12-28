@@ -20,12 +20,12 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: '20'
 
       - name: Install Bubblewrap CLI
         run: npm install -g @bubblewrap/cli@latest
@@ -36,6 +36,7 @@ jobs:
           set -euo pipefail
 
           SDK_DIR="$ANDROID_SDK_ROOT"
+
           mkdir -p "$SDK_DIR/cmdline-tools" "$SDK_DIR/platform-tools" "$HOME/.bubblewrap"
 
           curl -fsSL \
@@ -43,7 +44,9 @@ jobs:
             -o /tmp/cmdtools.zip
 
           unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
+
           mkdir -p "$SDK_DIR/cmdline-tools/latest"
+
           mv /tmp/cmdtools/cmdline-tools/* "$SDK_DIR/cmdline-tools/latest/"
 
           echo "$SDK_DIR/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
@@ -65,6 +68,8 @@ jobs:
           }
           EOF
 
+          cat "$HOME/.bubblewrap/config.json"
+
       - name: Decode keystore
         shell: bash
         env:
@@ -73,11 +78,10 @@ jobs:
           set -euo pipefail
 
           test -n "$KEYSTORE_BASE64"
+
           mkdir -p twa-project
 
-          printf '%s' "$KEYSTORE_BASE64" \
-            | tr -d '[:space:]' \
-            | base64 --decode > twa-project/android.keystore
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > twa-project/android.keystore
 
           test -s twa-project/android.keystore
 
@@ -86,48 +90,56 @@ jobs:
         run: |
           set -euo pipefail
 
-          mkdir -p twa-project
+          python3 - <<'PY'
+          import json
 
-          cat <<'EOF' > twa-project/twa-manifest.json
-          {
-            "packageId": "io.github.dakshkamble032_netizen.dnyanpandit",
-            "host": "dakshkamble032-netizen.github.io",
-            "name": "Dnyanpandit",
-            "launcherName": "Dnyanpandit",
-            "display": "standalone",
-            "themeColor": "#1E3A8A",
-            "themeColorDark": "#1E3A8A",
-            "navigationColor": "#1E3A8A",
-            "navigationColorDark": "#1E3A8A",
-            "navigationDividerColor": "#1E3A8A",
-            "navigationDividerColorDark": "#1E3A8A",
-            "backgroundColor": "#FFFFFF",
-            "enableNotifications": false,
-            "startUrl": "/dnyanpandit-app/",
-            "iconUrl": "https://dakshkamble032-netizen.github.io/dnyanpandit-app/launchericon-512x512.png",
-            "splashScreenFadeOutDuration": 300,
-            "signingKey": {
-              "path": "./android.keystore",
-              "alias": "${{ secrets.KEY_ALIAS }}"
-            },
-            "appVersionName": "1.0.0",
-            "appVersionCode": 1,
-            "shortcuts": [],
-            "generatorApp": "bubblewrap-cli",
-            "webManifestUrl": "https://dakshkamble032-netizen.github.io/dnyanpandit-app/manifest.json",
-            "fallbackType": "customtabs",
-            "features": {},
-            "alphaDependencies": {
-              "enabled": false
-            },
-            "enableSiteSettingsShortcut": true,
-            "isChromeOSOnly": false,
-            "isMetaQuest": false,
-            "fullScopeUrl": "https://dakshkamble032-netizen.github.io/dnyanpandit-app/",
-            "minSdkVersion": 24,
-            "orientation": "default"
+          manifest = {
+              "packageId": "io.github.dakshkamble032_netizen.dnyanpandit",
+              "host": "dakshkamble032-netizen.github.io",
+              "name": "Dnyanpandit",
+              "launcherName": "Dnyanpandit",
+              "display": "standalone",
+              "themeColor": "#1E3A8A",
+              "themeColorDark": "#1E3A8A",
+              "navigationColor": "#1E3A8A",
+              "navigationColorDark": "#1E3A8A",
+              "navigationDividerColor": "#1E3A8A",
+              "navigationDividerColorDark": "#1E3A8A",
+              "backgroundColor": "#FFFFFF",
+              "enableNotifications": False,
+              "startUrl": "/dnyanpandit-app/",
+              "iconUrl": "https://dakshkamble032-netizen.github.io/dnyanpandit-app/launchericon-512x512.png",
+              "splashScreenFadeOutDuration": 300,
+              "signingKey": {
+                  "path": "./android.keystore",
+                  "alias": "dnyanpandit"
+              },
+              "appVersionName": "1.0.0",
+              "appVersionCode": 1,
+              "shortcuts": [],
+              "generatorApp": "bubblewrap-cli",
+              "webManifestUrl": "https://dakshkamble032-netizen.github.io/dnyanpandit-app/manifest.json",
+              "fallbackType": "customtabs",
+              "features": {},
+              "alphaDependencies": {
+                  "enabled": False
+              },
+              "enableSiteSettingsShortcut": True,
+              "isChromeOSOnly": False,
+              "isMetaQuest": False,
+              "fullScopeUrl": "https://dakshkamble032-netizen.github.io/dnyanpandit-app/",
+              "minSdkVersion": 24,
+              "orientation": "default"
           }
-          EOF
+
+          with open("twa-project/twa-manifest.json", "w") as f:
+              json.dump(manifest, f, indent=2)
+
+          with open("twa-project/twa-manifest.json") as f:
+              json.load(f)
+
+          print("TWA manifest JSON is valid")
+          PY
 
       - name: Generate Android Project
         shell: bash
@@ -136,34 +148,23 @@ jobs:
 
           cd twa-project
 
-                    (yes "" || true) | bubblewrap init \
-            --manifest=https://dakshkamble032-netizen.github.io/dnyanpandit-app/manifest.json \
+          bubblewrap init \
+            --manifest=./twa-manifest.json \
             --directory=.
-          
 
-                  - name: Build TWA AAB
+      - name: Build TWA AAB
         shell: bash
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          ANDROID_HOME: /home/runner/android-sdk
-          ANDROID_SDK_ROOT: /home/runner/android-sdk
         run: |
           set -euo pipefail
 
-          mkdir -p "$HOME/.bubblewrap"
-          cat > "$HOME/.bubblewrap/config.json" <<EOF
-          {
-            "jdkPath": "$JAVA_HOME",
-            "androidSdkPath": "$ANDROID_SDK_ROOT"
-          }
-          EOF
-
           cd twa-project
+
           bubblewrap build --skipPwaValidation
+
           test -s app-release-bundle.aab
-          
-          
 
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
