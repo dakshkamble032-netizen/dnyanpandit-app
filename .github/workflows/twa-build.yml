@@ -141,7 +141,7 @@ jobs:
             --directory=.
           
 
-            - name: Build TWA AAB
+                  - name: Build TWA AAB
         shell: bash
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -162,6 +162,7 @@ jobs:
           cd twa-project
           bubblewrap build --skipPwaValidation
           test -s app-release-bundle.aab
+          
           
 
       - name: Upload AAB artifact
