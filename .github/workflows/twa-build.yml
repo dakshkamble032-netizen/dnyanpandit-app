@@ -36,14 +36,25 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          SDKMANAGER_BIN="$(dirname "$(command -v sdkmanager)")"
+
+          if [ ! -e "$SDK_ROOT/bin" ]; then
+            ln -s "$SDKMANAGER_BIN" "$SDK_ROOT/bin"
+          fi
+
           mkdir -p "$HOME/.bubblewrap"
+
           cat > "$HOME/.bubblewrap/config.json" <<EOF
           {
             "jdkPath": "$JAVA_HOME",
-            "androidSdkPath": "$ANDROID_SDK_ROOT"
+            "androidSdkPath": "$SDK_ROOT"
           }
           EOF
+
           cat "$HOME/.bubblewrap/config.json"
+          ls -la "$SDK_ROOT/bin"
       - name: Decode keystore
         shell: bash
         env:
