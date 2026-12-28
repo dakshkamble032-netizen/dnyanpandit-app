@@ -80,7 +80,10 @@ jobs:
           mkdir -p twa-project
 
           printf '%s' "$KEYSTORE_BASE64" \
-            | base64 --decode > twa-project/android.keystore
+           | tr -d '[:space:]' \
+           | base64 --decode > twa-project/android.keystore
+         
+
 
           test -s twa-project/android.keystore
 
