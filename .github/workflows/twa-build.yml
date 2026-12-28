@@ -144,16 +144,17 @@ jobs:
           print("TWA manifest JSON is valid.")
           PY
 
-      - name: Generate Android Project
-        shell: bash
-        run: |
-          set -euo pipefail
+            - name: Generate Android Project
+              shell: bash
+              run: |
+                set -euo pipefail
 
-          cd twa-project
+                cd twa-project
 
-          bubblewrap init \
-            --manifest=https://dakshkamble032-netizen.github.io/dnyanpandit-app/manifest.json \ 
-            --directory=.
+                yes "" | bubblewrap init \
+                --manifest=https://dakshkamble032-netizen.github.io/dnyanpandit-app/manifest.json \
+                --directory=.
+
 
       - name: Build TWA AAB
         shell: bash
